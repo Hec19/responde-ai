@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Prepara respuestas naturales con ChatGPT o Gemini.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Responde AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--line:#263550;--muted:#91a1bb;--text:#f4f7ff;--blue:#638cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1c3260 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(760px,100%);margin:auto;padding:22px 17px 45px}
+header{display:flex;justify-content:space-between;align-items:center;margin:7px 0 32px}.brand{font-size:20px;font-weight:850;display:flex;gap:10px;align-items:center}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#638cff,#55cbd6);display:grid;place-items:center;color:#07101e;font-size:22px}
+.pill{border:1px solid #344867;color:#a9c4ff;border-radius:99px;padding:7px 10px;font-size:10px;letter-spacing:.5px}
+h1{font-size:clamp(30px,7vw,43px);line-height:1.05;margin:0 0 10px;letter-spacing:-1px}.sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 24px}
+.panel{background:linear-gradient(180deg,#121d31,#0e1728);border:1px solid var(--line);border-radius:21px;padding:17px;margin:15px 0;box-shadow:0 15px 42px #0003}
+.label{display:block;font-size:13px;font-weight:750;margin:0 0 10px}
+textarea{width:100%;min-height:110px;resize:vertical;background:#0a1221;border:1px solid #344662;border-radius:14px;color:white;padding:13px;font:inherit;font-size:14px;line-height:1.5;outline:none}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #638cff20}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #344662;background:#0d1728;color:#c5d0e4;padding:9px 11px;border-radius:99px;font-size:12px;cursor:pointer}.chip.active{background:#263e70;border-color:var(--blue);color:white}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}select{background:#0d1728;color:white;border:1px solid #344662;border-radius:11px;padding:9px;font:inherit}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.action{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #40577d;border-radius:14px;padding:14px 9px;color:white;background:#172641;font-size:13px;font-weight:750;cursor:pointer}.action.primary{background:linear-gradient(110deg,#638cff,#55cbd6);color:#07101e;border:0}
+button:active,.action:active{transform:scale(.99)}
+.small{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}
+#status{font-size:12px;color:#9fc5ff;min-height:18px;margin-top:12px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#c6d2e5;font-size:13px;line-height:1.45}.num{flex:0 0 23px;height:23px;border-radius:50%;background:#243b66;color:#cfe0ff;display:grid;place-items:center;font-size:11px;font-weight:800}
+footer{text-align:center;color:#71819b;font-size:11px;margin-top:24px;line-height:1.6}
+@media(max-width:390px){.actions{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo">✦</div>Responde AI</div><span class="pill">ASISTENTE PERSONAL</span></header>
+<h1>Responde mejor.<br><span style="color:#83a6ff">A tu manera.</span></h1>
+<p class="sub">Prepara una instrucción personalizada y continúa en ChatGPT o Gemini con tu propia cuenta.</p>
+
+<section class="panel">
+<label class="label" for="context">Contexto anterior (opcional)</label>
+<textarea id="context" placeholder="Pega aquí algunos mensajes anteriores para que el asistente entienda la conversación..."></textarea>
+</section>
+<section class="panel">
+<label class="label" for="message">¿Qué te han escrito?</label>
+<textarea id="message" placeholder="Pega aquí el mensaje que quieres responder..."></textarea>
+<p class="small">Evita incluir contraseñas, información bancaria o datos privados.</p>
+</section>
+<section class="panel">
+<span class="label">¿Qué tono quieres transmitir?</span>
+<div class="chips" id="tones">
+<button class="chip active" data-tone="Natural y espontáneo">Natural</button>
+<button class="chip" data-tone="Divertido y con humor">Divertido</button>
+<button class="chip" data-tone="Ingenioso e inteligente">Ingenioso</button>
+<button class="chip" data-tone="Interesante y conversador">Interesante</button>
+<button class="chip" data-tone="Misterioso pero respetuoso">Misterioso</button>
+<button class="chip" data-tone="Coqueto ligero y respetuoso">Coqueto ligero</button>
+<button class="chip" data-tone="Serio y claro">Serio</button>
+</div>
+<div class="row" style="margin-top:17px">
+<label class="label" for="count" style="margin:0">Cantidad de propuestas</label>
+<select id="count"><option value="3">3 respuestas</option><option value="5">5 respuestas</option></select>
+</div>
+</section>
+<section class="panel">
+<label class="label">Continuar con tu asistente</label>
+<div class="actions">
+<button class="action primary" id="chatgpt">◉ Abrir ChatGPT</button>
+<button class="action" id="gemini">✦ Abrir Gemini</button>
+</div>
+<p class="small">Primero copiaremos la instrucción. Al abrir el asistente, pégala en el chat y envíala. Responde AI no inicia sesión ni lee tus conversaciones de otras aplicaciones.</p>
+<div id="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<strong style="font-size:14px">Cómo funciona</strong>
+<div class="step"><span class="num">1</span><span>Escribe o pega el mensaje y, si hace falta, añade el contexto.</span></div>
+<div class="step"><span class="num">2</span><span>Elige el tono y el asistente que prefieras.</span></div>
+<div class="step"><span class="num">3</span><span>Se copia una instrucción lista. Pégala en ChatGPT o Gemini y recibirás tus propuestas.</span></div>
+</section>
+<footer>Responde AI · No requiere clave API ni servidor propio.<br>El uso de ChatGPT o Gemini depende de los límites y condiciones de tu cuenta.</footer>
+</main>
+<script>
+let tone='Natural y espontáneo';
+document.querySelector('#tones').addEventListener('click',e=>{const b=e.target.closest('[data-tone]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');tone=b.dataset.tone});
+function makePrompt(){
+ const msg=document.querySelector('#message').value.trim();
+ const ctx=document.querySelector('#context').value.trim();
+ if(!msg) return null;
+ const n=document.querySelector('#count').value;
+ return `Actúa como mi asistente para responder conversaciones. Analiza el contexto y el mensaje recibido y propón exactamente ${n} respuestas diferentes en español.\n\nESTILO: ${tone}.\n\nQuiero respuestas naturales, breves y espontáneas, que suenen como algo que yo diría. Evita frases genéricas, exageradas o artificiales. No inventes información ni intentes manipular a la otra persona. Si encaja, termina con una pregunta que ayude a continuar la conversación, pero no lo hagas forzosamente.\n\nCONTEXTO ANTERIOR:\n${ctx||'(No proporcionado)'}\n\nMENSAJE QUE RECIBÍ:\n${msg}\n\nDame las opciones numeradas y explica brevemente la diferencia de intención entre ellas.`;
+}
+async function launch(url){
+ const prompt=makePrompt();
+ const status=document.querySelector('#status');
+ if(!prompt){status.textContent='Primero pega el mensaje que quieres responder.';document.querySelector('#message').focus();return}
+ try{await navigator.clipboard.writeText(prompt);status.textContent='Instrucción copiada. Pégala en el chat que se abrirá.';}
+ catch{status.textContent='No se pudo copiar automáticamente. Copia la instrucción manualmente o revisa los permisos del navegador.';return}
+ window.open(url,'_blank','noopener');
+}
+document.querySelector('#chatgpt').addEventListener('click',()=>launch('https://chatgpt.com/'));
+document.querySelector('#gemini').addEventListener('click',()=>launch('https://gemini.google.com/app'));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
